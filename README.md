@@ -19,6 +19,13 @@
 | `grilling` | 通过分轮追问检验计划、决策或想法。 |
 | `handoff` | 把当前对话压缩为可供下一位 agent 接手的交接文档。 |
 | `mcp-builder` | 设计和实现连接外部 API 或服务的 MCP 服务端。 |
+| `openspec` | 查询 OpenSpec 变更进度、配置项目并选择下一步操作。 |
+| `openspec-apply-change` | 实施 OpenSpec 变更中的任务。 |
+| `openspec-archive-change` | 归档已完成的变更。 |
+| `openspec-explore` | 探索方案、排查问题并澄清需求。 |
+| `openspec-propose` | 创建变更提案、设计、规格和任务清单。 |
+| `openspec-sync-specs` | 将变更中的增量规格同步到主规格。 |
+| `openspec-update-change` | 根据新决策更新变更计划并保持各文档一致。 |
 | `paddleocr-doc-parsing` | 从复杂 PDF 和文档图像中提取版面、表格、公式及阅读顺序。 |
 | `pdf` | 提取、生成、拆分、合并和填写 PDF。 |
 | `playwright-cli` | 自动化浏览器交互、网页测试和 Playwright 测试。 |
