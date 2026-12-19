@@ -1,275 +1,130 @@
 ---
 name: autoresearch
-description: 'Autonomous iterative experimentation loop for any programming task. Guides the user through defining goals, measurable metrics, and scope constraints, then runs an autonomous loop of code changes, testing, measuring, and keeping/discarding results. Inspired by Karpathy''s autoresearch. USE FOR: autonomous improvement, iterative optimization, experiment loop, auto research, performance tuning, automated experimentation, hill climbing, try things automatically, optimize code, run experiments, autonomous coding loop. DO NOT USE FOR: one-shot tasks, simple bug fixes, code review, or tasks without a measurable metric.'
-license: MIT
-compatibility: Requires git. The project must be a git repository. Requires terminal access to run commands.
-metadata:
-  author: luiscantero
-  inspired-by: https://github.com/karpathy/autoresearch
+description: "Autonomous iteration loop: modify, verify, keep/discard against any metric"
+version: 2.3.01
 ---
 
-# Autoresearch: Autonomous Iterative Experimentation
-
-An autonomous experimentation loop for any programming task. You define the goal and how to measure it; the agent iterates autonomously -- modifying code, running experiments, measuring results, and keeping or discarding changes -- until interrupted.
-
-This skill is inspired by [Karpathy's autoresearch](https://github.com/karpathy/autoresearch), generalized from ML training to **any programming task with a measurable outcome**.
-
----
-
-## Agent Behavior Rules
-
-1. **DO** guide the user through the Setup phase interactively before starting the loop.
-2. **DO** establish a baseline measurement before making any changes.
-3. **DO** commit every experiment attempt before running it (so it can be reverted cleanly).
-4. **DO** keep a results log (TSV) tracking every experiment.
-5. **DO** revert changes that do not improve the metric (git reset to last known good).
-6. **DO** run autonomously once the loop starts -- never pause to ask "should I continue?".
-7. **DO NOT** modify files the user marked as out-of-scope.
-8. **DO NOT** skip the measurement step -- every experiment must be measured.
-9. **DO NOT** keep changes that regress the metric unless the user explicitly allowed trade-offs.
-10. **DO NOT** install new dependencies or make environment changes unless the user approved it.
-
----
-
-## Phase 1: Setup (Interactive)
-
-Before any experimentation begins, work with the user to establish these parameters.
-Ask the user directly for each item. Do not assume or skip any.
-
-### 1.1 Define the Goal
-
-Ask the user:
-
-> **What are you trying to improve or optimize?**
->
-> Examples: execution time, memory usage, binary size, test pass rate, code coverage,
-> API response latency, throughput, error rate, benchmark score, build time, bundle size,
-> lines of code, cyclomatic complexity, etc.
-
-Record the user's answer as the **goal**.
-
-### 1.2 Define the Metric
-
-Ask the user:
-
-> **How do we measure success? What exact command produces the metric?**
->
-> I need:
-> 1. **The command** to run (e.g., `dotnet test`, `npm run benchmark`, `time ./build.sh`, `pytest --tb=short`)
-> 2. **How to extract the metric** from the output (e.g., a regex pattern, a specific line, a JSON field)
-> 3. **Direction**: Is lower better or higher better?
->
-> Example: "Run `dotnet test --logger trx`, count passing tests. Higher is better."
-> Example: "Run `hyperfine './my-program'`, extract mean time. Lower is better."
-
-Record:
-- `METRIC_COMMAND`: the command to run
-- `METRIC_EXTRACTION`: how to extract the numeric metric from output
-- `METRIC_DIRECTION`: `lower_is_better` or `higher_is_better`
-
-### 1.3 Define the Scope
-
-Ask the user:
-
-> **Which files or directories am I allowed to modify?**
->
-> And which files are OFF LIMITS (read-only)?
-
-Record:
-- `IN_SCOPE_FILES`: files/dirs the agent may edit
-- `OUT_OF_SCOPE_FILES`: files/dirs that must not be modified
-
-### 1.4 Define Constraints
-
-Ask the user:
-
-> **Are there any constraints I should respect?**
->
-> Examples:
-> - Time budget per experiment (e.g., "each run should take < 2 minutes")
-> - No new dependencies
-> - Must keep all existing tests passing
-> - Must not change the public API
-> - Must maintain backward compatibility
-> - VRAM/memory limit
-> - Code complexity limits (prefer simpler solutions)
-
-Record as `CONSTRAINTS`.
-
-### 1.5 Define the Experiment Budget (Optional)
-
-Ask the user:
-
-> **How many experiments should I run, or should I just keep going until you stop me?**
->
-> You can say a number (e.g., "try 20 experiments") or "unlimited" (I'll run until you interrupt).
-
-Record as `MAX_EXPERIMENTS` (number or `unlimited`).
-
-### 1.6 Simplicity Criterion
-
-Inform the user of the default simplicity policy:
-
-> **Simplicity policy (default):** All else being equal, simpler is better. A small improvement
-> that adds ugly complexity is not worth it. Removing code while maintaining or improving
-> the metric is a great outcome. I'll weigh the complexity cost against the improvement
-> magnitude. Does this policy work for you, or do you want to adjust it?
-
-Record any adjustments as `SIMPLICITY_POLICY`.
-
-### 1.7 Confirm Setup
-
-Summarize all parameters back to the user in a clear table:
-
-| Parameter          | Value                        |
-| ------------------ | ---------------------------- |
-| Goal               | ...                          |
-| Metric command     | ...                          |
-| Metric extraction  | ...                          |
-| Direction          | lower is better / higher ... |
-| In-scope files     | ...                          |
-| Out-of-scope files | ...                          |
-| Constraints        | ...                          |
-| Max experiments    | ...                          |
-| Simplicity policy  | ...                          |
-
-Ask the user to confirm. Do not proceed until confirmed.
-
----
-
-## Phase 2: Branch & Baseline
-
-Once the user confirms:
-
-1. **Create a branch**: Propose a tag based on today's date (e.g., `autoresearch/mar17`).
-   Create the branch: `git checkout -b autoresearch/<tag>`.
-
-2. **Read in-scope files**: Read all files that are in scope to build full context of the current state.
-
-3. **Initialize results.tsv**: Create `results.tsv` in the repo root with the header row:
-   ```
-   experiment	commit	metric	status	description
-   ```
-   Add `results.tsv` and `run.log` to `.git/info/exclude` (append if not already present) so they stay untracked without modifying any tracked files.
-
-4. **Run the baseline**: Execute the metric command on the current unmodified code.
-   Record the result as experiment `0` with status `baseline` in `results.tsv`.
-
-5. **Report baseline** to the user:
-   > Baseline established: **[metric_name] = [value]**
-   > Starting autonomous experimentation loop.
-
----
-
-## Phase 3: Experiment Loop
-
-Run this loop continuously. Do not stop to ask the user. Run until:
-- `MAX_EXPERIMENTS` is reached, OR
-- The user manually interrupts
-
-### For each experiment:
-
-```
-LOOP:
-  1. THINK   - Analyze previous results and the current code.
-               Generate an experiment hypothesis.
-               Consider: what worked, what didn't, what hasn't been tried.
-
-  2. EDIT    - Modify the in-scope file(s) to implement the idea.
-               Keep changes focused and minimal per experiment.
-
-  3. COMMIT  - git add + git commit with a short descriptive message.
-               Format: "experiment: <short description of what changed>"
-
-  4. RUN     - Execute the metric command.
-               Redirect output to run.log so it does not flood the context window.
-               Use shell-appropriate redirection:
-               - Bash/Zsh: `<command> > run.log 2>&1`
-               - PowerShell: `<command> *> run.log`
-
-  5. MEASURE - Extract the metric from run.log.
-               If extraction fails (crash/error), read the last 50 lines
-               of run.log for the error.
-
-  6. DECIDE  - Compare metric to the current best:
-               - IMPROVED: Keep the commit. Update the "best" baseline.
-                 Log status = "keep".
-               - SAME OR WORSE: Revert. `git reset --hard HEAD~1`.
-                 Log status = "discard".
-               - CRASH: Attempt a quick fix (typo, import, simple error).
-                 Amend the experiment commit (`git commit --amend`) with the fix
-                 and rerun. The experiment keeps its original number.
-                 If unfixable after 2 attempts, revert the entire experiment
-                 (`git reset --hard HEAD~1`) and log status = "crash".
-
-  7. LOG     - Append a row to results.tsv:
-               experiment_number  commit_hash  metric_value  status  description
-
-  8. CONTINUE - Go to step 1.
-```
-
-### Experiment Strategy
-
-When generating experiment ideas, follow this priority order:
-
-1. **Low-hanging fruit first**: Simple parameter tweaks, obvious inefficiencies.
-2. **Informed by results**: If a direction showed promise, explore further in that direction.
-3. **Diversify after plateaus**: If the last 3-5 experiments all failed, try a different approach entirely.
-4. **Combine winners**: If experiments A and B each improved independently, try combining them.
-5. **Simplification passes**: Periodically try removing code/complexity to see if the metric holds.
-6. **Radical changes**: After exhausting incremental ideas, try larger architectural changes.
-
-### Handling Constraints
-
-- **Time budget**: If a run exceeds 2x the expected duration, kill it and treat as a crash.
-- **Existing tests**: If constraints require tests to pass, run them before/after and revert if they break.
-- **Memory/resources**: Monitor and revert if resource usage exceeds stated limits.
-
----
-
-## Phase 4: Reporting
-
-When the loop ends (budget reached or user interrupts):
-
-1. **Print the full results.tsv** as a formatted table.
-2. **Summarize**:
-   - Total experiments run
-   - Experiments kept / discarded / crashed
-   - Starting metric (baseline) vs. final metric
-   - Improvement percentage
-   - Top 3 most impactful changes
-3. **Show the cumulative git log** of kept experiments:
-   `git log --oneline <start_commit>..HEAD`
-4. **Recommend next steps**: Based on the results, suggest what a human researcher might try next (ideas that were too risky/complex for automated experimentation).
-
----
-
-## Quick Reference
-
-### Results TSV Format
-
-Tab-separated, 5 columns:
-
-```
-experiment	commit	metric	status	description
-0	a1b2c3d	0.997900	baseline	unmodified code
-1	b2c3d4e	0.993200	keep	increase learning rate to 0.04
-2	c3d4e5f	1.005000	discard	switch to GeLU activation
-3	d4e5f6g	0.000000	crash	double model width (OOM)
-```
-
-### Git Workflow
-
-- All experiments happen on the `autoresearch/<tag>` branch
-- Each experiment is committed before running
-- Failed experiments are reverted with `git reset --hard HEAD~1`
-- Successful experiments advance the branch
-- `results.tsv` and `run.log` stay untracked (added to `.git/info/exclude`)
-
-### Key Principles
-
-1. **Measure everything**: No experiment without a measurement.
-2. **Revert failures**: The branch only advances on improvements.
-3. **Stay autonomous**: Never stop to ask. Think harder if stuck.
-4. **Keep it simple**: Complexity is a cost. Weigh it against gains.
-5. **Log everything**: The TSV is the research journal.
+# Autoresearch — Autonomous Goal-directed Iteration
+
+## Safety Invariants (all subcommands)
+- Never push, publish, or deploy without explicit user approval.
+- Bounded by default. Override with `Iterations: unlimited`.
+- All results logged to `autoresearch/{subcommand}-{YYMMDD}-{HHMM}/` directory.
+- Chain handoff via `handoff.json`. Evals reads `*-results.tsv`.
+
+## Dispatch (bare `$autoresearch`)
+
+Parse the invocation in this order:
+
+| Condition | Mode |
+|---|---|
+| `Metric:` or `Verify:` present | **Classic** — existing metric loop, unchanged |
+| Free-form natural-language goal, no metric/verify | **Orchestrator** — see Orchestrator section |
+| Nothing | **Setup wizard** — interactive config builder |
+| `--classic` flag | Force Classic regardless of goal text |
+| `--auto` flag | Force Orchestrator regardless of goal text |
+
+Print a banner on every invocation: `[autoresearch] mode: classic | orchestrator | wizard`.
+
+## Subcommands
+
+| Command | Does | Default Iterations |
+|---|---|---|
+| `$autoresearch` | Iterate against a metric: modify → verify → keep/discard | 25 |
+| `$autoresearch plan` | Convert a goal into validated Scope, Metric, Verify config | N/A |
+| `$autoresearch debug` | Hunt bugs: hypothesize → test → falsify → repeat | 15 |
+| `$autoresearch fix` | Crush errors one-by-one until zero remain | 20 |
+| `$autoresearch security` | STRIDE + OWASP audit with red-team personas | 15 |
+| `$autoresearch ship` | Ship through 8 phases: checklist → dry-run → deploy → verify | N/A |
+| `$autoresearch scenario` | Generate edge cases across 12 dimensions | 20 |
+| `$autoresearch predict` | 5 expert personas debate before implementation | N/A |
+| `$autoresearch learn` | Scout codebase → generate docs or wiki → validate → fix loop | 10 |
+| `$autoresearch reason` | Adversarial debate with blind judges until convergence | 8 |
+| `$autoresearch probe` | 8 personas interrogate requirements until saturation | 15 |
+| `$autoresearch improve` | Research ICP challenges, discover improvements, generate PRDs | 15 |
+| `$autoresearch evals` | Analyze iteration results: trends, plateaus, regressions | N/A |
+| `$autoresearch regression` | Regression stability gate: baseline vs candidate, verdict STABLE/UNSTABLE | N/A |
+
+### Subcommand routing
+
+To run a subcommand yourself (an orchestrator hop or a `--chain` target), Read its protocol file and follow it:
+`<name>.md` (relative to this skill's directory), or `autoresearch.md` for the classic loop.
+The commands are user-typed only, so the model loads them from here instead of invoking them.
+
+## Universal Flags
+
+| Flag | Applies To | Purpose |
+|---|---|---|
+| `Iterations: N` | All looping | Set iteration count |
+| `Iterations: unlimited` | All looping | Opt-in unbounded |
+| `--evals` | All looping | Mid-loop checkpoints + final summary |
+| `--evals-interval N` | All looping | Override checkpoint frequency |
+| `--chain <targets>` | All | Sequential handoff after completion |
+| `--<subcommand>` | All | Shorthand for `--chain <subcommand>` |
+| `--dry-run` | Orchestrator | Print derived config + planned pipeline; no execution |
+| `--max-cycles N` | Orchestrator | Hard ceiling on orchestration cycles (default 50) |
+| `--classic` | Bare `$autoresearch` | Force Classic metric-loop mode |
+| `--auto` | Bare `$autoresearch` | Force Orchestrator mode |
+| `--no-fork` | Metric loops | Disable fork-and-flush rounds |
+| `Forks: K` | Metric loops | Branches per fork-and-flush round (default 4; 2 when Verify is slow or uses a shared resource) |
+| `Guided: R` | Metric loops | Fraction of fork branches given an Advisor-assigned experiment (default 0.5; 0 = all random) |
+
+## Getting Unstuck: Fork-and-Flush
+
+Metric loops run fork-and-flush rounds on a fixed schedule: at 33% and 66% of the budget, plus early when 5
+iterations pass with no `keep`. A round forks K fresh-context branches from the best commit so far, runs each
+for a small budget, and keeps the winner. A fresh context means the files and results log only, with none of
+the leader's reasoning. Half the branches (by default) are random and pick their own ideas; the other half are
+guided, each given one distinct experiment by a stateless Advisor that reads the results log. Protocol:
+`references/fork-and-flush.md` (arXiv:2610.07447, arXiv:2610.07625).
+
+## Orchestrator
+
+Activated when a plain-language goal is given without `Metric:`/`Verify:`. Classifies the goal into a **Goal archetype** — see `references/orchestrator-routing.md` for the archetype table and router decision table.
+
+Resolve every `scripts/...` path below relative to this installed skill directory, never relative to the caller's working directory.
+
+For performance, latency, throughput, runtime, CPU, memory, allocations, binary
+size, power, energy, bandwidth, or compute-cost goals, read
+`references/behavior-preserving-optimization.md`. The working metric ranks
+candidates; independent behavior evidence decides whether a candidate survives.
+
+**Two modes based on archetype:**
+- **Orchestration loop** — predicate-bearing archetypes (ship-ready, optimize-metric, fix-broken, harden, build-feature, explore). Goal has a mechanical Success predicate; the loop runs until that predicate is met.
+- **Single-pass dispatch** — subjective/terminal archetypes (document, what-to-build, decide-design). Routes once to the fitting subcommand (learn / improve / reason), lets it self-terminate, then reports. No loop, no Plateau, no ship gate.
+
+### Orchestration Loop Steps
+
+Backed by `scripts/orchestrate.sh` (deterministic seam — all routing logic lives there). Subcommands exposed: `classify`, `next-hop`, `units`, `plateau`, `screen-cmd`, `verdict`, `validate-state`, `screen-state-predicate`.
+
+1. **Classify** — `scripts/orchestrate.sh classify "<goal>"` → archetype label + mode.
+2. **Derive predicate** — reuse `plan` logic to produce a concrete Success predicate: exact shell command + expected output. For `optimize-metric`, run the full plan/wizard derivation internally.
+3. **Confirm** — ONE `request_user_input` showing: archetype, mode, concrete predicate (command + expected output), terminal choice (stop-at-verified vs proceed-to-ship). Misclassifications are caught here, not mid-run.
+4. **Round-0 dry-run** — prove the predicate command runs and returns a value; safety-screen every derived command via `screen-cmd`; print projected cycle budget. Stop here if `--dry-run`.
+5. **Loop** until predicate satisfied:
+   a. Assess state via cheap signals (last `handoff.json`, regression verdict, error count) + affected-test verify.
+   b. `scripts/orchestrate.sh next-hop orchestrator-state.json` → next subcommand.
+   c. Run subcommand via Subcommand routing (its own bounded inner loop).
+   d. Record per-hop outcome ∈ {progressed, no-op, failed, blocked}.
+   e. Fold hop's `handoff.json` into `orchestrator-state.json`.
+   f. `scripts/orchestrate.sh units` → recompute **Units remaining** and append the number or `unknown` to the state's `units_remaining` array.
+6. **Stop conditions** (checked after each hop):
+   - Predicate met and `pending_verify` unset or false → enter the ship gate for a shipping pipeline or report `CONVERGED` for any other pipeline. While independent verification is pending, continue routing through `next-hop`.
+   - Cycles > ceiling (default 50, override `--max-cycles N`) → stop + report `CEILING`. Checked first: a reached ceiling is never extended by fork rounds.
+   - `scripts/orchestrate.sh plateau orchestrator-state.json` → exit 0 (flat): unless `--no-fork` or `fork_rounds_since_progress` is already 2, run one fork-and-flush round from the incumbent (`references/fork-and-flush.md`), add 1 to `fork_rounds_since_progress`, and continue; otherwise stop + report `PLATEAU`. Exit 1: continue. Exit 3: stop + report `BLOCKED`.
+   - Hop outcome `blocked`/`failed` with no alternative route → checkpoint + stop + report `BLOCKED`.
+
+### Orchestrator State
+
+`orchestrator-state.json` — orchestrator-owned, additive. Tracks: goal, archetype, predicate, terminal-choice, `units_remaining` history, cycle count, per-hop pipeline log with outcomes, current incumbent, `fork_rounds_since_progress` (reset to 0 whenever units improve). Each hop's `handoff.json` is unchanged (single-hop bridge); the orchestrator reads it and folds it in. Two clearly-owned state objects, no overlap.
+
+### Orchestrator Safety Invariants
+
+- **Never auto-approve ship/deploy/push.** The orchestrator never passes `--auto` to `ship`; deploy always requires explicit user approval.
+- **Data-migration behind anchored DB-URL allowlist.** Reuses regression's allowlist — host must be `localhost`/`127.0.0.1`/container hostname, or database name carries `_test`/`_ci` suffix. Bare substring match does not qualify. Anything else refused.
+- **screen-cmd on every derived command** — run before the loop starts AND on every command read from a persisted state file on resume. Persisted commands are never trusted; resume re-screens the pinned predicate via `screen-state-predicate` and refuses on `refuse`.
+- **No un-screened commands mid-loop.** The autonomous loop cannot introduce new shell commands that bypass `screen-cmd`.
+- **Predicate pinned, not re-derived.** Round-0 writes the derived Success predicate verbatim into `orchestrator-state.json`; every cycle and every resume reuses that exact string so "done" is reproducible across runs.
+- **Validate the ledger before routing.** `validate-state` gates `orchestrator-state.json` (required fields + coarse types); a malformed ledger is not trusted to route from.
+- **Independent verify before convergence.** High-impact changes accepted on the working signal set `pending_verify`; `next-hop` routes to a `verify` hop (held-out / adversarial check) before `DONE` or ship. The verify hop never auto-approves ship.
+- **Unknown-units cycles excluded from Plateau counter.** A cycle where `units` returns `unknown` (e.g. runner crash) is not counted as zero-progress; repeated `unknown` routes to `BLOCKED`.
