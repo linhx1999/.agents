@@ -9,13 +9,9 @@
 | `anti-defensive-writing` | 减少学术及各类写作中的防御性表达，去除不必要的免责声明、模糊限定和道歉式措辞，同时保留必要的范围与准确性说明。 |
 | `autoresearch` | 确认目标、量化指标和修改范围后，自动迭代实验并记录结果。 |
 | `commit-work` | 审查和暂存预期改动、拆分逻辑提交并编写规范提交信息。 |
-| `csv` | 使用 Bash 工具分析和转换 CSV 数据。 |
 | `docx` | 创建、编辑、分析和批注 Word 文档。 |
-| `domain-modeling` | 梳理领域术语，维护上下文文档和架构决策。 |
-| `excel-automation` | 自动化处理 Excel 工作簿。 |
 | `figedit-v2` | 将位图图示重建为高保真可编辑 SVG 和原生 PowerPoint。 |
 | `find-skills` | 查找、筛选和安装可用的 agent 技能。 |
-| `frontend-design` | 构建或重塑 UI 时提供独特且有意图的视觉设计指导。 |
 | `grill-me` | 手动调用 `grilling` 的别名。 |
 | `grilling` | 通过分轮追问检验计划、决策或想法。 |
 | `handoff` | 把当前对话压缩为可供下一位 agent 接手的交接文档。 |
