@@ -11,12 +11,14 @@
     "fx",
     "gemini-cli",
     "github-copilot",
+    "goose",
     "kilo",
     "kimi-code-cli",
     "opencode",
     "pi",
     "warp",
-    "zed"
+    "zed",
+    "zencoder"
   ],
   "skills": {
     "anti-defensive-writing": {
@@ -27,17 +29,17 @@
       "source": "Kiterlin/anti-defensive-writing",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Kiterlin/anti-defensive-writing.git",
-      "updatedAt": "2026-11-20T00:17:49.870Z"
+      "updatedAt": "2026-12-19T02:01:48.873Z"
     },
     "autoresearch": {
-      "commit": "661f6a79af554bc8dde726805b757a35b3a6224a",
-      "installedAt": "2026-12-13T03:37:54.240Z",
-      "skillFolderHash": "55d79b86f105e36a62cfe8e168a73bc6901feea13636089436a88bb4d0151a66",
-      "skillPath": "skills/autoresearch/SKILL.md",
-      "source": "github/awesome-copilot",
+      "commit": "3b18f5e030bb55a46ba4bab3b397e2bf49465cb0",
+      "installedAt": "2026-12-19T01:52:14.499Z",
+      "skillFolderHash": "60b233d51d78482b23e4d42bf71bbd59dfb7b131",
+      "skillPath": ".agents/skills/autoresearch/SKILL.md",
+      "source": "uditgoenka/autoresearch",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/github/awesome-copilot.git",
-      "updatedAt": "2026-12-13T03:37:54.240Z"
+      "sourceUrl": "https://github.com/uditgoenka/autoresearch.git",
+      "updatedAt": "2026-12-19T01:52:14.499Z"
     },
     "commit-work": {
       "installedAt": "2026-07-25T07:24:53.849Z",
@@ -48,60 +50,25 @@
       "sourceUrl": "https://github.com/softaworks/agent-toolkit.git",
       "updatedAt": "2026-07-25T07:24:53.849Z"
     },
-    "csv": {
-      "installedAt": "2026-05-30T11:59:33.260Z",
-      "skillFolderHash": "b169d541c875ffaa8805b131a3adcb88f891e3d7",
-      "skillPath": "examples/skills-tool/skills/csv/SKILL.md",
-      "source": "vercel-labs/bash-tool",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/bash-tool.git",
-      "updatedAt": "2026-05-30T11:59:33.260Z"
-    },
-    "domain-modeling": {
-      "installedAt": "2026-08-11T04:17:08.370Z",
-      "pluginName": "mattpocock-skills",
-      "skillFolderHash": "388c9822641805ca2dcd5038e68a1d5282437ee5",
-      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-08-19T15:04:29.008Z"
-    },
-    "excel-automation": {
-      "installedAt": "2026-05-30T12:03:39.939Z",
-      "skillFolderHash": "6b782ba55a18abcb612a0b1ae06a5b970be57a2e",
-      "skillPath": "excel-automation/SKILL.md",
-      "source": "claude-office-skills/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/claude-office-skills/skills.git",
-      "updatedAt": "2026-05-30T12:03:39.939Z"
-    },
     "figedit-v2": {
+      "commit": "4450b6ba959bfac2e75165dfad7b9835cb17a5c6",
       "installedAt": "2026-08-22T07:47:57.174Z",
-      "skillFolderHash": "acc4f5c01506fe10dad99ca755a9612d67de5467",
+      "skillFolderHash": "4450b6ba959bfac2e75165dfad7b9835cb17a5c6",
       "skillPath": "SKILL.md",
       "source": "giszzt/figedit",
       "sourceType": "github",
       "sourceUrl": "https://github.com/giszzt/figedit.git",
-      "updatedAt": "2026-09-13T03:30:02.525Z"
+      "updatedAt": "2026-12-19T02:01:51.672Z"
     },
     "find-skills": {
+      "commit": "97dc068369c333513f644050f39315cb745d73d4",
       "installedAt": "2026-03-23T01:01:43.758Z",
-      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
+      "skillFolderHash": "58cfe75d8ea41708ad2d4b8e8985e1c6358b3c68",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-07-25T07:11:13.946Z"
-    },
-    "frontend-design": {
-      "installedAt": "2026-07-25T07:14:18.582Z",
-      "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
-      "skillPath": "skills/frontend-design/SKILL.md",
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/anthropics/skills.git",
-      "updatedAt": "2026-09-08T14:47:42.304Z"
+      "updatedAt": "2026-12-19T02:01:52.834Z"
     },
     "grill-me": {
       "installedAt": "2026-08-19T15:04:29.007Z",
@@ -114,32 +81,35 @@
       "updatedAt": "2026-08-19T15:04:29.007Z"
     },
     "grilling": {
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
       "installedAt": "2026-07-25T07:34:21.382Z",
-      "skillFolderHash": "f0732035b8b1b60ae39454e4191caef32fa91903",
+      "skillFolderHash": "0c1baffd5df8c711b6cb2c68948d671fbfa745fb",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-08-22T07:46:25.061Z"
+      "updatedAt": "2026-12-13T03:43:44.877Z"
     },
     "handoff": {
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
       "installedAt": "2026-08-11T01:00:08.306Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "2242e8f05424b8c2ae94194a90d97b88d16108ec",
+      "skillFolderHash": "44fecd2acde867438e5373f50921487af6313a83",
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-08-19T15:04:29.008Z"
+      "updatedAt": "2026-12-13T03:43:44.977Z"
     },
     "mcp-builder": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "installedAt": "2026-03-05T02:00:01.871Z",
-      "skillFolderHash": "b866bcfb57b780c10b587c7b543e871a91661ce0",
+      "skillFolderHash": "ea6e4d7bc108b44b3009129688049e23d801f0f3",
       "skillPath": "skills/mcp-builder/SKILL.md",
       "source": "anthropics/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/anthropics/skills.git",
-      "updatedAt": "2026-07-25T07:10:21.017Z"
+      "updatedAt": "2026-12-13T03:43:52.161Z"
     },
     "openspec": {
       "installedAt": "2026-12-13T03:07:37.620Z",
@@ -212,40 +182,44 @@
       "updatedAt": "2026-12-13T03:07:37.620Z"
     },
     "paddleocr-doc-parsing": {
+      "commit": "5cf92330404ea5860077b488557bdce2268e980e",
       "installedAt": "2026-07-18T10:08:42.420Z",
-      "skillFolderHash": "d6ea0f57743b4a7123248e6dbbcfaf67519ee0ad",
+      "skillFolderHash": "27ac47f2f1621f754b128c15bb81f2d79df20772",
       "skillPath": "skills/paddleocr-doc-parsing/SKILL.md",
       "source": "PaddlePaddle/PaddleOCR",
       "sourceType": "github",
       "sourceUrl": "https://github.com/PaddlePaddle/PaddleOCR.git",
-      "updatedAt": "2026-07-18T10:09:15.538Z"
+      "updatedAt": "2026-12-13T03:43:53.069Z"
     },
     "playwright-cli": {
+      "commit": "9d4d8e9a9070b2cb3438e64477b2f2674f52bce0",
       "installedAt": "2026-08-22T02:21:56.081Z",
-      "skillFolderHash": "fe74b7fb02fe5d0697d1e1359cb44e1f48d1fc54",
+      "skillFolderHash": "8ab5bb5ee5954f2f8f4317209b2a08c4a0a530e2",
       "skillPath": "skills/playwright-cli/SKILL.md",
       "source": "microsoft/playwright-cli",
       "sourceType": "github",
       "sourceUrl": "https://github.com/microsoft/playwright-cli.git",
-      "updatedAt": "2026-09-08T14:47:47.768Z"
+      "updatedAt": "2026-12-13T03:43:53.355Z"
     },
     "ppt-master": {
+      "commit": "de4d0172072fbdb9339eda463189f69ba76b94c1",
       "installedAt": "2026-08-31T16:20:04.620Z",
-      "skillFolderHash": "a1c056c7d2518ba8c6ba64a328242e58eebf7d03",
+      "skillFolderHash": "2103f7e33af85c1ca201fab4f541720b8e28ee36",
       "skillPath": "skills/ppt-master/SKILL.md",
       "source": "hugohe3/ppt-master",
       "sourceType": "github",
       "sourceUrl": "https://github.com/hugohe3/ppt-master.git",
-      "updatedAt": "2026-09-13T03:32:30.741Z"
+      "updatedAt": "2026-12-19T02:02:00.922Z"
     },
     "pptx": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "installedAt": "2026-03-05T02:11:34.880Z",
-      "skillFolderHash": "64529c8b3f35fe632b7256bd2f6d46e4b40160ce",
+      "skillFolderHash": "1c0176bffc8752e4c4a22eaa8e142a55cc178990",
       "skillPath": "skills/pptx/SKILL.md",
       "source": "anthropics/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/anthropics/skills.git",
-      "updatedAt": "2026-07-25T07:10:32.248Z"
+      "updatedAt": "2026-12-13T03:43:52.950Z"
     },
     "research-paper-writing": {
       "installedAt": "2026-08-01T09:28:48.308Z",
@@ -275,33 +249,36 @@
       "updatedAt": "2026-03-11T01:19:13.185Z"
     },
     "tdd": {
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
       "installedAt": "2026-08-19T15:04:29.012Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "79288be15c67b849f22b6572056601090fd20913",
+      "skillFolderHash": "c1721392e602fd19c205036c1e79a375ffca7690",
       "skillPath": "skills/engineering/tdd/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-08-22T08:02:08.687Z"
+      "updatedAt": "2026-12-13T03:43:45.100Z"
     },
     "teach": {
+      "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
       "installedAt": "2026-08-19T15:04:29.012Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "2ab11f2f51f3c29771edb5d4258d807a49462491",
+      "skillFolderHash": "7ae07617979cbb2ad1a90bc4668c2f4f60538e30",
       "skillPath": "skills/productivity/teach/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-09-04T10:45:01.557Z"
+      "updatedAt": "2026-12-19T02:01:59.193Z"
     },
     "ui-ux-pro-max": {
+      "commit": "babcba7506f82f64221d38b2899698dcd046bced",
       "installedAt": "2026-07-25T07:29:58.916Z",
-      "skillFolderHash": "f0415e89eeadda8933a49a3f432acae52fa542aa",
+      "skillFolderHash": "8cc979337141aad0e6965d49ff85132443831695",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
-      "updatedAt": "2026-09-08T14:47:45.617Z"
+      "updatedAt": "2026-12-19T02:02:00.964Z"
     },
     "writing-for-agents": {
       "installedAt": "2026-08-11T01:00:08.307Z",
