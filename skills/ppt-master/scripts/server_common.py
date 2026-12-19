@@ -3,10 +3,10 @@
 PPT Master - Local Preview Server Helpers
 
 Shared per-project mutual-exclusion (lock) and liveness helpers for the local
-Flask preview servers (`svg_editor/server.py`, `confirm_ui/server.py`). Each
+Flask preview servers (`svg_editor/server.py`, `confirm_ui/server.py`, `spec_review/server.py`). Each
 server keeps its own lock filename and Flask app; this module owns browser dispatch, the
 cross-platform process-liveness check and the claim/read/release lock logic so
-the two servers cannot drift apart.
+the servers cannot drift apart.
 
 Usage:
     from server_common import find_free_port, validate_port
@@ -20,9 +20,11 @@ import json
 import logging
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
+import sys
 import webbrowser
 from pathlib import Path
 from typing import Optional
@@ -32,6 +34,7 @@ from workflow_transcript import DISABLE_TRANSCRIPT_ENV
 
 MIN_PORT = 1
 MAX_PORT = 65535
+_WIN_ERROR_ACCESS_DENIED = 5
 
 
 # Windows PowerShell as mounted inside WSL; probed when ``[interop]
@@ -120,6 +123,31 @@ def find_free_port(preferred: int, host: str = '127.0.0.1', span: int = 50) -> i
     )
 
 
+_ANSI_SGR = re.compile(r'\x1b\[[0-9;]*m')
+
+
+class _PlainRequestLog(logging.Filter):
+    """Strip werkzeug's ANSI request styling from log arguments."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(
+                _ANSI_SGR.sub('', arg) if isinstance(arg, str) else arg
+                for arg in record.args
+            )
+        return True
+
+
+def plain_request_log() -> None:
+    """Keep request lines free of terminal colour when stderr is not a terminal.
+
+    werkzeug styles request lines unconditionally on POSIX; a detached server
+    writes them to its component ``server.log``, where the escapes are noise.
+    """
+    if not sys.stderr.isatty():
+        logging.getLogger('werkzeug').addFilter(_PlainRequestLog())
+
+
 def popen_detached(
     args: list[str],
     *,
@@ -130,8 +158,10 @@ def popen_detached(
 
     Windows hosts such as terminal sandboxes may place child processes in the
     caller's Job Object. ``CREATE_BREAKAWAY_FROM_JOB`` lets the local UI server
-    survive after the launcher command returns; when that flag is forbidden, the
-    function falls back to the previous detached-process flags.
+    survive after the launcher command returns. When that flag fails with
+    ``ERROR_ACCESS_DENIED``, the function retries without breakaway so hosts
+    whose long-lived Jobs forbid breakaway keep working, and warns that
+    per-command Job teardown will still terminate the child.
 
     Detached service output remains in its component log, so the child receives
     the shared workflow-transcript opt-out environment flag.
@@ -153,13 +183,19 @@ def popen_detached(
             **kwargs,
         )
     except OSError as exc:
+        if getattr(exc, 'winerror', None) != _WIN_ERROR_ACCESS_DENIED:
+            raise
+        proc = subprocess.Popen(args, creationflags=base_flags, **kwargs)
         if logger is not None:
             logger.warning(
-                'Windows process breakaway failed; falling back to detached '
-                'process-group launch (%s)',
+                'Windows Job Object denied process breakaway (%s); the server '
+                'was launched inside the caller\'s Job and will stop when this '
+                'command exits if the host tears down per-command Jobs. If the '
+                'server disappears after launch, omit --daemon and run it as a '
+                'host-managed background task, then verify GET /api/health.',
                 exc,
             )
-        return subprocess.Popen(args, creationflags=base_flags, **kwargs)
+        return proc
 
 
 def process_alive(pid: object) -> bool:

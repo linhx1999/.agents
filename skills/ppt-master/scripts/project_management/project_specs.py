@@ -51,8 +51,6 @@ except ImportError:
 
 try:
     from visualization_catalog import (
-        LEGACY_STRUCTURE_INTENT_KIND,
-        VISUALIZATION_SVG_KIND,
         VisualizationCatalogError,
         resolve_visualization_reference,
     )
@@ -62,8 +60,6 @@ except ImportError:
     if str(SCRIPTS_DIR) not in sys.path:
         sys.path.insert(0, str(SCRIPTS_DIR))
     from visualization_catalog import (  # type: ignore
-        LEGACY_STRUCTURE_INTENT_KIND,
-        VISUALIZATION_SVG_KIND,
         VisualizationCatalogError,
         resolve_visualization_reference,
     )
@@ -87,6 +83,15 @@ _CUSTOM_REFERENCE_CATALOGS = (
     ),
 )
 
+# Display names the registry carried before it was aligned with
+# references/canvas-formats.md; locks written against them still validate.
+_LEGACY_CANVAS_NAMES = {
+    "xiaohongshu": ("小红书",),
+    "moments": ("Moments/Instagram",),
+    "story": ("Story/Vertical",),
+    "banner": ("Horizontal Banner",),
+}
+
 _MARKDOWN_H2_RE = re.compile(r"^##[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 _MARKDOWN_SUBHEADING_RE = re.compile(r"^#{3,6}[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 _MARKDOWN_DATA_LINE_RE = re.compile(
@@ -109,9 +114,17 @@ _IMAGE_PATH_SUFFIXES = frozenset(
         ".wmf",
     }
 )
-_IMAGE_ACQUISITION_SOURCES = frozenset(
-    {"ai", "web", "user", "formula", "placeholder", "slice"}
-)
+# The lock projects the acquisition key. Only the final checker requires a
+# terminal status, since planned images can still be Pending at lock time.
+IMAGE_TERMINAL_STATUSES = {
+    "ai": ("generated", "needs-manual"),
+    "web": ("sourced", "needs-manual"),
+    "user": ("existing", "needs-manual"),
+    "formula": ("rendered", "needs-manual"),
+    "script": ("rendered", "needs-manual"),
+    "placeholder": ("placeholder",),
+    "slice": ("generated", "needs-manual"),
+}
 _IMAGE_CROP_POLICIES = frozenset({"adaptive", "no-crop"})
 _LEGACY_IMAGE_METADATA_KEYS = frozenset(
     {
@@ -248,7 +261,7 @@ def parse_spec_lock_image_value(key: str, value: str) -> dict[str, str]:
         path_part = normalized_key
     elif (
         len(parts) >= 2
-        and parts[0].casefold() in _IMAGE_ACQUISITION_SOURCES
+        and parts[0].casefold() in IMAGE_TERMINAL_STATUSES
         and _looks_like_image_path(parts[1])
     ):
         path_part = parts[1]
@@ -316,8 +329,8 @@ def parse_spec_lock_image_value(key: str, value: str) -> dict[str, str]:
         )
 
     source = metadata["source"].casefold()
-    if source not in _IMAGE_ACQUISITION_SOURCES:
-        allowed = ", ".join(sorted(_IMAGE_ACQUISITION_SOURCES))
+    if source not in IMAGE_TERMINAL_STATUSES:
+        allowed = ", ".join(sorted(IMAGE_TERMINAL_STATUSES))
         raise ValueError(f"source must be one of {allowed}, got {metadata['source']!r}")
     if "pattern" in metadata and not metadata["pattern"]:
         raise ValueError("pattern must be non-empty")
@@ -1179,7 +1192,7 @@ def _validate_spec_lock_relations(
         for page_key, raw_reference in mapping.items():
             reference = _normalize_schema_value(raw_reference)
             try:
-                entry = resolve_visualization_reference(
+                resolve_visualization_reference(
                     reference,
                     allow_legacy_bare=allow_legacy_bare,
                 )
@@ -1187,37 +1200,6 @@ def _validate_spec_lock_relations(
                 errors.append(
                     f"{markdown_name} schema: {section_id}.{page_key} "
                     f"cannot resolve visualization {reference!r}: {exc}"
-                )
-                continue
-            if entry.kind == LEGACY_STRUCTURE_INTENT_KIND:
-                if section_id != "page_charts" or not allow_legacy_bare:
-                    errors.append(
-                        f"{markdown_name} schema: {section_id}.{page_key} resolves "
-                        "to a legacy Structure intent outside page_charts"
-                    )
-                if entry.path is not None:
-                    errors.append(
-                        f"{markdown_name} schema: {section_id}.{page_key} legacy "
-                        "Structure intent unexpectedly has an asset path"
-                    )
-                continue
-            if entry.kind != VISUALIZATION_SVG_KIND:
-                errors.append(
-                    f"{markdown_name} schema: {section_id}.{page_key} resolves "
-                    f"to unsupported kind {entry.kind!r}"
-                )
-                continue
-            if entry.path is None:
-                errors.append(
-                    f"{markdown_name} schema: {section_id}.{page_key} does not "
-                    "resolve to an SVG asset path"
-                )
-                continue
-            asset_path = Path(entry.path)
-            if asset_path.suffix.casefold() != ".svg" or not asset_path.is_file():
-                errors.append(
-                    f"{markdown_name} schema: {section_id}.{page_key} does not "
-                    f"resolve to an SVG asset at {asset_path}"
                 )
 
     info = get_project_info_common(str(markdown_path.parent))
@@ -1227,9 +1209,14 @@ def _validate_spec_lock_relations(
     if canvas is not None:
         expected_format = str(canvas["name"])
         expected_viewbox = str(canvas["viewbox"])
+        accepted_formats = {
+            expected_format,
+            format_key,
+            *_LEGACY_CANVAS_NAMES.get(format_key, ()),
+        }
         if (
             "format" in canvas_fields
-            and _normalize_schema_value(canvas_fields["format"]) != expected_format
+            and _normalize_schema_value(canvas_fields["format"]) not in accepted_formats
         ):
             errors.append(
                 f"{markdown_name} schema: canvas.format must be '{expected_format}'"
@@ -1247,7 +1234,27 @@ def _validate_spec_lock_relations(
 def validate_markdown_schema(markdown_path: Path, schema_path: Path) -> list[str]:
     """Validate one existing Markdown artifact against a versioned schema."""
     try:
-        text = markdown_path.read_text(encoding="utf-8-sig")
+        # Candidate validation removes exactly one BOM, as utf-8-sig did here.
+        text = markdown_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+        return [f"Schema validation could not read {markdown_path.name}: {exc}"]
+
+    return validate_markdown_text(text, schema_path, markdown_path=markdown_path)
+
+
+def validate_markdown_text(
+    text: str,
+    schema_path: Path,
+    *,
+    markdown_path: Path = Path("design_spec.md"),
+) -> list[str]:
+    """Validate a candidate without reading or writing its Markdown file.
+
+    The path supplies diagnostic names and a base for schema-declared asset
+    references. A design-spec schema never loads the execution lock.
+    """
+    text = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    try:
         schema = _load_markdown_schema(schema_path)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         return [f"Schema validation could not read {markdown_path.name}: {exc}"]
