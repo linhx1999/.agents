@@ -53,12 +53,12 @@
     "figedit-v2": {
       "commit": "4450b6ba959bfac2e75165dfad7b9835cb17a5c6",
       "installedAt": "2026-08-22T07:47:57.174Z",
-      "skillFolderHash": "4450b6ba959bfac2e75165dfad7b9835cb17a5c6",
+      "skillFolderHash": "658e8a43fb1791bf86928f27c70de261f5d7e68e",
       "skillPath": "SKILL.md",
       "source": "giszzt/figedit",
       "sourceType": "github",
       "sourceUrl": "https://github.com/giszzt/figedit.git",
-      "updatedAt": "2026-12-19T02:01:51.672Z"
+      "updatedAt": "2026-12-19T05:32:26.045Z"
     },
     "find-skills": {
       "commit": "97dc068369c333513f644050f39315cb745d73d4",
@@ -202,14 +202,14 @@
       "updatedAt": "2026-12-13T03:43:53.355Z"
     },
     "ppt-master": {
-      "commit": "de4d0172072fbdb9339eda463189f69ba76b94c1",
+      "commit": "5286e184c60c08012a68517f25bda13b8eb40ad2",
       "installedAt": "2026-08-31T16:20:04.620Z",
-      "skillFolderHash": "2103f7e33af85c1ca201fab4f541720b8e28ee36",
+      "skillFolderHash": "0ddef1f831827ecaddf62b61773f34301fd5927c",
       "skillPath": "skills/ppt-master/SKILL.md",
       "source": "hugohe3/ppt-master",
       "sourceType": "github",
       "sourceUrl": "https://github.com/hugohe3/ppt-master.git",
-      "updatedAt": "2026-12-19T02:02:00.922Z"
+      "updatedAt": "2026-12-19T05:32:27.841Z"
     },
     "pptx": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
@@ -231,13 +231,14 @@
       "updatedAt": "2026-08-01T09:28:48.308Z"
     },
     "research-writing": {
+      "commit": "dcc23f24ee55784a52d268e7cd20876eaa1e1663",
       "installedAt": "2026-11-12T16:14:02.892Z",
-      "skillFolderHash": "f895ef59e78bbc6dc446b3bf098c0b47aa4e611f",
+      "skillFolderHash": "a0a96e4189fc8420d11cefa37fafa62a4e3c73f6",
       "skillPath": "skills/research-writing/SKILL.md",
       "source": "linhx1999/graduate-toolkit",
       "sourceType": "github",
       "sourceUrl": "https://github.com/linhx1999/graduate-toolkit.git",
-      "updatedAt": "2026-11-12T16:14:02.892Z"
+      "updatedAt": "2026-12-19T05:32:27.859Z"
     },
     "seaborn": {
       "installedAt": "2026-03-11T01:19:13.185Z",
