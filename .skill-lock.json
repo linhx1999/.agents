@@ -21,16 +21,6 @@
     "zencoder"
   ],
   "skills": {
-    "anti-defensive-writing": {
-      "commit": "f516147d017a3fe43ae99192cb89d8261b0c8679",
-      "installedAt": "2026-11-20T00:17:49.870Z",
-      "skillFolderHash": "f516147d017a3fe43ae99192cb89d8261b0c8679",
-      "skillPath": "SKILL.md",
-      "source": "Kiterlin/anti-defensive-writing",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Kiterlin/anti-defensive-writing.git",
-      "updatedAt": "2026-12-19T02:01:48.873Z"
-    },
     "autoresearch": {
       "commit": "3b18f5e030bb55a46ba4bab3b397e2bf49465cb0",
       "installedAt": "2026-12-19T01:52:14.499Z",
@@ -53,12 +43,12 @@
     "figedit-v2": {
       "commit": "4450b6ba959bfac2e75165dfad7b9835cb17a5c6",
       "installedAt": "2026-08-22T07:47:57.174Z",
-      "skillFolderHash": "658e8a43fb1791bf86928f27c70de261f5d7e68e",
+      "skillFolderHash": "4450b6ba959bfac2e75165dfad7b9835cb17a5c6",
       "skillPath": "SKILL.md",
       "source": "giszzt/figedit",
       "sourceType": "github",
       "sourceUrl": "https://github.com/giszzt/figedit.git",
-      "updatedAt": "2026-12-19T05:32:26.045Z"
+      "updatedAt": "2026-12-19T05:38:59.065Z"
     },
     "find-skills": {
       "commit": "97dc068369c333513f644050f39315cb745d73d4",
@@ -221,15 +211,6 @@
       "sourceUrl": "https://github.com/anthropics/skills.git",
       "updatedAt": "2026-12-13T03:43:52.950Z"
     },
-    "research-paper-writing": {
-      "installedAt": "2026-08-01T09:28:48.308Z",
-      "skillFolderHash": "def5311b3d247323083e7794f52b202f3d9a3e6e",
-      "skillPath": "research-paper-writing/SKILL.md",
-      "source": "master-cai/research-paper-writing-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/master-cai/research-paper-writing-skills.git",
-      "updatedAt": "2026-08-01T09:28:48.308Z"
-    },
     "research-writing": {
       "commit": "dcc23f24ee55784a52d268e7cd20876eaa1e1663",
       "installedAt": "2026-11-12T16:14:02.892Z",
@@ -259,17 +240,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-13T03:43:45.100Z"
-    },
-    "teach": {
-      "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
-      "installedAt": "2026-08-19T15:04:29.012Z",
-      "pluginName": "mattpocock-skills",
-      "skillFolderHash": "7ae07617979cbb2ad1a90bc4668c2f4f60538e30",
-      "skillPath": "skills/productivity/teach/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-19T02:01:59.193Z"
     },
     "ui-ux-pro-max": {
       "commit": "babcba7506f82f64221d38b2899698dcd046bced",

@@ -6,7 +6,6 @@
 
 | 技能 | 用途 |
 | --- | --- |
-| `anti-defensive-writing` | 减少学术及各类写作中的防御性表达，去除不必要的免责声明、模糊限定和道歉式措辞，同时保留必要的范围与准确性说明。 |
 | `autoresearch` | 以目标和指标驱动的自动迭代循环，提供调试、修复、安全审计、评估等子命令。 |
 | `commit-work` | 审查和暂存预期改动、拆分逻辑提交并编写规范提交信息。 |
 | `docx` | 创建、编辑、分析和批注 Word 文档。 |
@@ -28,13 +27,10 @@
 | `playwright-cli` | 自动化浏览器交互、网页测试和 Playwright 测试。 |
 | `ppt-master` | AI 驱动的工作流，用于生成、重建、模板化和增强 PPTX 演示文稿。 |
 | `pptx` | 创建、编辑、解析、合并和拆分 PowerPoint 演示文稿。 |
-| `research-paper-writing` | 改进 ML/CV/NLP 论文的结构、论证和审稿呈现。 |
 | `research-writing` | 起草、润色与审查中英文论文、学位论文、开题报告和投稿信，涵盖草稿与实验设计、去 AI 套话与防御性表达、技术方案润色、模拟审稿、LaTeX 图表与引用检查及投稿核查。 |
 | `seaborn` | 创建统计分析和出版级数据可视化。 |
 | `skill-creator` | 创建新技能或完善已有技能。 |
 | `tdd` | 以红—绿循环进行测试驱动开发和集成测试。 |
-| `teach` | 在工作区内以多会话方式教授用户新技能或概念。 |
-| `template-skill` | 新技能的最小占位模板。 |
 | `ui-ux-pro-max` | Web、移动和桌面的 UI/UX 设计智能与可搜索设计数据。 |
 | `writing-for-agents` | 编写和改进技能、`AGENTS.md`、`CLAUDE.md` 等供 agent 使用的文档。 |
 | `xlsx` | 创建、修改、分析、可视化和重算电子表格。 |
